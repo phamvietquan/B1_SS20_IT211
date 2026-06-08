@@ -1,0 +1,460 @@
+{
+  "info": {
+    "_postman_id": "employee-auth-system",
+    "name": "Employee Management System - JWT Auth",
+    "description": "Ex1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Login - Admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": ["{{baseUrl}}", "api", "auth", "login"],
+          "variable": []
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set(\"adminAccessToken\", jsonData.access_token);",
+              "    pm.environment.set(\"adminRefreshToken\", jsonData.refresh_token);",
+              "    console.log(\"Admin tokens saved\");",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Login - John Doe",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"john_doe\",\n  \"password\": \"user123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": ["{{baseUrl}}", "api", "auth", "login"],
+          "variable": []
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set(\"johnAccessToken\", jsonData.access_token);",
+              "    pm.environment.set(\"johnRefreshToken\", jsonData.refresh_token);",
+              "    console.log(\"John tokens saved\");",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Login - Invalid Password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"wrong_password\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": ["{{baseUrl}}", "api", "auth", "login"],
+          "variable": []
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Refresh Token - Admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{adminRefreshToken}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/refresh",
+          "host": ["{{baseUrl}}", "api", "auth", "refresh"],
+          "variable": []
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set(\"adminAccessTokenNew\", jsonData.access_token);",
+              "    console.log(\"New admin access token saved\");",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Call Protected Endpoint - Valid Token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/protected/test",
+          "host": ["{{baseUrl}}", "api", "protected", "test"],
+          "variable": []
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. Call Protected Endpoint - New Token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccessTokenNew}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/protected/test",
+          "host": ["{{baseUrl}}", "api", "protected", "test"],
+          "variable": []
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. Logout - Admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/logout",
+          "host": ["{{baseUrl}}", "api", "auth", "logout"],
+          "variable": []
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "console.log(\"Admin logged out - all tokens should be revoked\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Try Using Old Token After Logout",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/protected/test",
+          "host": ["{{baseUrl}}", "api", "protected", "test"],
+          "variable": []
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Should receive 401 Unauthorized after logout\", function() {",
+              "    pm.expect(pm.response.code).to.equal(401);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Try Using Old Refresh Token After Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{adminRefreshToken}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/refresh",
+          "host": ["{{baseUrl}}", "api", "auth", "refresh"],
+          "variable": []
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Refresh token should be invalid after logout\", function() {",
+              "    pm.expect(pm.response.code).to.not.equal(200);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Login Again After Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": ["{{baseUrl}}", "api", "auth", "login"],
+          "variable": []
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set(\"adminAccessTokenNew2\", jsonData.access_token);",
+              "    console.log(\"New admin tokens generated after logout\");",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Test New Token After Re-login",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccessTokenNew2}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/protected/test",
+          "host": ["{{baseUrl}}", "api", "protected", "test"],
+          "variable": []
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12. Logout - John Doe",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{johnAccessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/logout",
+          "host": ["{{baseUrl}}", "api", "auth", "logout"],
+          "variable": []
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "13. Test John's Token After Logout",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{johnAccessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/protected/test",
+          "host": ["{{baseUrl}}", "api", "protected", "test"],
+          "variable": []
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"John's token should be revoked after logout\", function() {",
+              "    pm.expect(pm.response.code).to.equal(401);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Test No Authorization Header",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/protected/test",
+          "host": ["{{baseUrl}}", "api", "protected", "test"],
+          "variable": []
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Should require authentication\", function() {",
+              "    pm.expect(pm.response.code).to.equal(401);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Admin Protected Endpoint",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccessTokenNew2}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/protected/admin",
+          "host": ["{{baseUrl}}", "api", "protected", "admin"],
+          "variable": []
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "adminAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminRefreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "johnAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "johnRefreshToken",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
+
